@@ -13,4 +13,9 @@ class Application extends Model
         'description',
         'status',
     ];
+
+    public function securityEvents()
+    {
+        return $this->hasMany(SecurityEvent::class);
+    }
 }

@@ -12,8 +12,10 @@ class ApplicationController extends Controller
     {
         $applications = Application::query()
             ->when($request->search, function ($query, $search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('code', 'like', "%{$search}%");
+                });
             })
             ->latest()
             ->paginate(10)
@@ -62,7 +64,8 @@ class ApplicationController extends Controller
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('applications', 'code')->ignore($application->id),
+                Rule::unique('applications', 'code')
+                    ->ignore($application->id),
             ],
             'url' => 'nullable|url|max:255',
             'description' => 'nullable|string',
